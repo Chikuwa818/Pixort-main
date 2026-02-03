@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixort - 医療用画像資産管理</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'M PLUS Rounded 1c', 'Nunito', sans-serif; }
+        .glass-panel { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.3); }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"M PLUS Rounded 1c"', 'Nunito', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        'xl': '1rem',
+                        '2xl': '1.5rem',
+                        '3xl': '2rem',
+                    },
+                    colors: {
+                        // Softer, pastel-inspired palette
+                        primary: '#38bdf8', // Sky 400 (Softer blue)
+                        'primary-soft': '#e0f2fe',
+                        secondary: '#34d399', // Emerald 400
+                        medical: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-slate-800">
+
+    <!-- Top Navigation -->
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center gap-8">
+                    <div class="flex-shrink-0 flex items-center gap-2">
+                        <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                        <span class="font-bold text-xl tracking-tight text-slate-700">Pixort</span>
+                    </div>
+                    <div class="hidden sm:flex sm:space-x-8">
+                        <a href="#" class="border-primary text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">画像一覧</a>
+                        <a href="upload.html" class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">アップロード</a>
+                        <a href="#" class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">マイライブラリ</a>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-4">
+                    <div class="relative w-64">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </div>
+                        <input type="text" id="search-input" class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-gray-50 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-1 focus:ring-primary focus:border-primary sm:text-sm" placeholder="キーワード検索 (例: 心臓)...">
+                    </div>
+                    <button class="p-1 rounded-full text-gray-400 hover:text-gray-500 focus:outline-none">
+                        <span class="sr-only">通知</span>
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                    </button>
+                    <div class="ml-3 relative">
+                        <div class="flex items-center gap-2 cursor-pointer">
+                            <img class="h-8 w-8 rounded-full bg-gray-300" src="https://ui-avatars.com/api/?name=User&background=0D8ABC&color=fff" alt="">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex gap-8">
+            <!-- Sidebar Filters -->
+            <aside class="w-64 flex-shrink-0 hidden lg:block">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 sticky top-24">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-sm font-semibold text-gray-900 tracking-wide uppercase">フィルター</h2>
+                        <button id="btn-clear-filters" class="text-xs text-primary hover:text-primary-dark">クリア</button>
+                    </div>
+                    
+                    <!-- Filter Group: Copyright -->
+                    <div class="mb-6">
+                        <h3 class="text-sm font-medium text-gray-700 mb-2">著作権ステータス</h3>
+                        <div class="space-y-2">
+                            <label class="flex items-center">
+                                <input type="checkbox" class="filter-status rounded border-gray-300 text-primary focus:ring-primary h-4 w-4" value="owned">
+                                <span class="ml-2 text-sm text-gray-600">自社保有 (Owned)</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="filter-status rounded border-gray-300 text-primary focus:ring-primary h-4 w-4" value="limited">
+                                <span class="ml-2 text-sm text-gray-600">利用制限あり</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="filter-status rounded border-gray-300 text-primary focus:ring-primary h-4 w-4" value="royalty_free">
+                                <span class="ml-2 text-sm text-gray-600">ロイヤリティフリー</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Filter Group: Category -->
+                    <div class="mb-6">
+                        <h3 class="text-sm font-medium text-gray-700 mb-2">カテゴリ</h3>
+                        <div class="space-y-2">
+                            <label class="flex items-center group cursor-pointer">
+                                <input type="checkbox" class="filter-category rounded border-gray-300 text-primary focus:ring-primary h-4 w-4" value="循環器">
+                                <span class="ml-2 text-sm text-gray-600 group-hover:text-gray-900">循環器 (Cardio)</span>
+                            </label>
+                            <label class="flex items-center group cursor-pointer">
+                                <input type="checkbox" class="filter-category rounded border-gray-300 text-primary focus:ring-primary h-4 w-4" value="脳神経">
+                                <span class="ml-2 text-sm text-gray-600 group-hover:text-gray-900">脳神経 (Neuro)</span>
+                            </label>
+                            <label class="flex items-center group cursor-pointer">
+                                <input type="checkbox" class="filter-category rounded border-gray-300 text-primary focus:ring-primary h-4 w-4" value="骨格・筋肉">
+                                <span class="ml-2 text-sm text-gray-600 group-hover:text-gray-900">骨格・筋肉</span>
+                            </label>
+                            <label class="flex items-center group cursor-pointer">
+                                <input type="checkbox" class="filter-category rounded border-gray-300 text-primary focus:ring-primary h-4 w-4" value="消化器">
+                                <span class="ml-2 text-sm text-gray-600 group-hover:text-gray-900">消化器</span>
+                            </label>
+                            <label class="flex items-center group cursor-pointer">
+                                <input type="checkbox" class="filter-category rounded border-gray-300 text-primary focus:ring-primary h-4 w-4" value="呼吸器">
+                                <span class="ml-2 text-sm text-gray-600 group-hover:text-gray-900">呼吸器</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Filter Group: Book Title -->
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-700 mb-2">書籍名</h3>
+                        <div class="space-y-2 max-h-40 overflow-y-auto pr-1 custom-scrollbar">
+                             <label class="flex items-center">
+                                <input type="checkbox" class="filter-book rounded border-gray-300 text-primary focus:ring-primary h-4 w-4" value="解剖学アトラス 第4版">
+                                <span class="ml-2 text-sm text-gray-600">解剖学アトラス 第4版</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="filter-book rounded border-gray-300 text-primary focus:ring-primary h-4 w-4" value="循環器看護パーフェクト">
+                                <span class="ml-2 text-sm text-gray-600">循環器看護パーフェクト</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="filter-book rounded border-gray-300 text-primary focus:ring-primary h-4 w-4" value="脳神経外科手術書">
+                                <span class="ml-2 text-sm text-gray-600">脳神経外科手術書</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="filter-book rounded border-gray-300 text-primary focus:ring-primary h-4 w-4" value="内科診療ガイドライン">
+                                <span class="ml-2 text-sm text-gray-600">内科診療ガイドライン</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="filter-book rounded border-gray-300 text-primary focus:ring-primary h-4 w-4" value="整形外科症例集">
+                                <span class="ml-2 text-sm text-gray-600">整形外科症例集</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Grid -->
+            <main class="flex-1">
+                <div class="flex items-center justify-between mb-6">
+                    <h1 class="text-2xl font-bold text-gray-900">画像一覧</h1>
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm text-gray-500" id="result-count">全 0 件</span>
+                        <div class="border rounded-md bg-white flex">
+                            <button id="view-grid" class="p-2 text-primary bg-primary-soft rounded-l-md border-r transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg></button>
+                            <button id="view-list" class="p-2 text-gray-400 hover:bg-gray-50 rounded-r-md transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid Container -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="image-grid">
+                    <!-- Cards will be populated here via JS -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

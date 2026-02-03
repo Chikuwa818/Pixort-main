@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixort - 画像アップロード & AIタグ付け</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'M PLUS Rounded 1c', 'Nunito', sans-serif; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"M PLUS Rounded 1c"', 'Nunito', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        'xl': '1rem',
+                        '2xl': '1.5rem',
+                        '3xl': '2rem',
+                    },
+                    colors: {
+                        primary: '#38bdf8', 
+                        'primary-soft': '#e0f2fe',
+                        secondary: '#34d399',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-slate-800">
+
+    <!-- Top Navigation -->
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center gap-8">
+                    <a href="index.html" class="flex-shrink-0 flex items-center gap-2">
+                        <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                        <span class="font-bold text-xl tracking-tight text-slate-700">Pixort</span>
+                    </a>
+                    <div class="hidden sm:flex sm:space-x-8">
+                        <a href="index.html" class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">画像一覧</a>
+                        <a href="#" class="border-primary text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">アップロード</a>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                     <div class="flex items-center gap-2 cursor-pointer">
+                        <img class="h-8 w-8 rounded-full bg-gray-300" src="https://ui-avatars.com/api/?name=User&background=0D8ABC&color=fff" alt="">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Breadcrumb -->
+        <nav class="flex mb-6" aria-label="Breadcrumb">
+            <ol class="flex items-center space-x-4">
+                <li>
+                    <a href="index.html" class="text-gray-400 hover:text-gray-500">
+                        <svg class="flex-shrink-0 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+                        </svg>
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <svg class="flex-shrink-0 h-5 w-5 text-gray-300" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M5.555 17.776l8-16 .894.448-8 16-.894-.448z" />
+                        </svg>
+                        <a href="#" class="ml-4 text-sm font-medium text-gray-500 hover:text-gray-700">新規アップロード</a>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+
+        <header class="mb-6">
+            <h1 class="text-3xl font-bold text-gray-900">画像アップロード</h1>
+        </header>
+
+        <!-- Mode Tabs -->
+        <div class="border-b border-gray-200 mb-6">
+            <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                <button id="tab-single" class="border-primary text-primary whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                    通常アップロード (単一)
+                </button>
+                <button id="tab-batch" class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                    一括アップロード (ウィザード)
+                </button>
+            </nav>
+        </div>
+
+        <!-- ================= SINGLE MODE UPLOAD ================= -->
+        <div id="mode-single" class="block">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 min-h-[600px]">
+                    <!-- Left Panel -->
+                    <div class="lg:col-span-1 border-r border-gray-200 bg-gray-50 p-6 flex flex-col">
+                        <div id="drop-zone-single" class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-primary hover:bg-sky-50 transition-colors cursor-pointer mb-6">
+                            <input type="file" id="file-input-single" class="hidden" accept="image/*">
+                            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                            <p class="mt-2 text-sm text-gray-600 font-medium">ドラッグ＆ドロップ</p>
+                            <p class="text-xs text-gray-500 mt-1">またはクリックして画像を選択</p>
+                        </div>
+                        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">使用方法</h3>
+                        <p class="text-sm text-gray-500">1. 画像を選択またはドロップします。<br>2. 右側のフォームで情報を入力します。<br>3. 「リストに保存する」ボタンを押します。</p>
+                    </div>
+
+                    <!-- Right Panel -->
+                    <div class="lg:col-span-2 p-8">
+                        <div class="max-w-3xl mx-auto">
+                            <!-- Preview -->
+                            <div class="mb-8 flex justify-center bg-slate-50 rounded-2xl p-4 border border-slate-100 shadow-inner">
+                                <div class="relative rounded-xl overflow-hidden shadow-md">
+                                    <img id="preview-img-single" src="https://placehold.co/800x600/e0f2fe/0ea5e9.png?text=Preview" alt="Preview" class="max-h-80 object-contain">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">タイトル</label>
+                                    <input id="input-title-single" type="text" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary focus:border-primary sm:text-sm" placeholder="画像タイトル">
+                                </div>
+                                <div>
+                                     <label class="block text-sm font-medium text-gray-700 mb-1">カテゴリ</label>
+                                     <select id="input-category-single" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary focus:border-primary sm:text-sm">
+                                        <option>未分類</option>
+                                        <option>循環器</option>
+                                        <option>呼吸器</option>
+                                        <option>消化器</option>
+                                        <option>脳神経</option>
+                                        <option>骨格・筋肉</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">書籍名 / 出典</label>
+                                <input id="input-book-single" type="text" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary focus:border-primary sm:text-sm" placeholder="書籍名など">
+                            </div>
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">権利ステータス <span class="text-red-500">*</span></label>
+                                <select id="input-status-single" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary focus:border-primary sm:text-sm">
+                                    <option value="owned" selected>自社保有 (Owned)</option>
+                                    <option value="limited">利用制限あり (Limited Use)</option>
+                                    <option value="royalty_free">ロイヤリティフリー</option>
+                                </select>
+                            </div>
+                            <!-- Tagging -->
+                            <div class="bg-blue-50 border border-blue-200 rounded-lg p-5 mb-6 relative overflow-hidden">
+                                <p class="text-sm text-blue-800 mb-3">タグ設定</p>
+                                <div class="flex gap-2 mb-3">
+                                    <input type="text" id="tag-input-single" class="flex-1 border-blue-200 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm text-blue-900 placeholder-blue-300" placeholder="タグを入力 (例: CT, 肺)">
+                                    <button type="button" id="btn-add-tag-single" class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">追加</button>
+                                </div>
+                                <div id="tags-container-single" class="flex flex-wrap gap-2 min-h-[30px]"></div>
+                            </div>
+                            <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-200">
+                                <button type="button" id="btn-save-single" class="px-6 py-2 text-sm font-medium text-white bg-primary rounded-md shadow-sm hover:bg-sky-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary">リストに保存する</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= BATCH MODE UPLOAD (WIZARD) ================= -->
+        <div id="mode-batch" class="hidden">
+            <!-- Wizard Nav -->
+            <nav aria-label="Progress" class="mb-8">
+                <ol role="list" class="border border-gray-300 rounded-md divide-y divide-gray-300 md:flex md:divide-y-0 text-sm">
+                    <li class="relative md:flex-1 md:flex" id="nav-step-1">
+                        <a href="#" class="group flex items-center w-full">
+                            <span class="px-6 py-4 flex items-center text-sm font-medium">
+                                <span id="step1-icon" class="flex-shrink-0 w-10 h-10 flex items-center justify-center bg-primary border-2 border-primary rounded-full">
+                                    <span class="text-white">01</span>
+                                </span>
+                                <span class="ml-4 text-sm font-medium text-primary">共通情報入力</span>
+                            </span>
+                        </a>
+                        <div class="hidden md:block absolute top-0 right-0 h-full w-5" aria-hidden="true">
+                            <svg class="h-full w-full text-gray-300" viewBox="0 0 22 80" fill="none" preserveAspectRatio="none"><path d="M0 -2L20 40L0 82" vector-effect="non-scaling-stroke" stroke="currentcolor" stroke-linejoin="round" /></svg>
+                        </div>
+                    </li>
+                    <li class="relative md:flex-1 md:flex" id="nav-step-2">
+                        <a href="#" class="group flex items-center w-full">
+                            <span class="px-6 py-4 flex items-center text-sm font-medium">
+                                <span id="step2-icon" class="flex-shrink-0 w-10 h-10 flex items-center justify-center bg-white border-2 border-gray-300 rounded-full">
+                                    <span class="text-gray-500">02</span>
+                                </span>
+                                <span class="ml-4 text-sm font-medium text-gray-500">画像選択</span>
+                            </span>
+                        </a>
+                        <div class="hidden md:block absolute top-0 right-0 h-full w-5" aria-hidden="true">
+                            <svg class="h-full w-full text-gray-300" viewBox="0 0 22 80" fill="none" preserveAspectRatio="none"><path d="M0 -2L20 40L0 82" vector-effect="non-scaling-stroke" stroke="currentcolor" stroke-linejoin="round" /></svg>
+                        </div>
+                    </li>
+                    <li class="relative md:flex-1 md:flex" id="nav-step-3">
+                        <a href="#" class="group flex items-center w-full">
+                            <span class="px-6 py-4 flex items-center text-sm font-medium">
+                                <span id="step3-icon" class="flex-shrink-0 w-10 h-10 flex items-center justify-center bg-white border-2 border-gray-300 rounded-full">
+                                    <span class="text-gray-500">03</span>
+                                </span>
+                                <span class="ml-4 text-sm font-medium text-gray-500">確認・編集</span>
+                            </span>
+                        </a>
+                    </li>
+                </ol>
+            </nav>
+
+            <!-- Step 1: Default Info -->
+            <div id="step-1" class="bg-white shadow sm:rounded-lg overflow-hidden">
+                <div class="px-4 py-5 sm:px-6 bg-gray-50 border-b border-gray-200">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">Step 1: 共通情報の入力</h3>
+                </div>
+                <div class="p-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                    <div class="sm:col-span-3">
+                        <label class="block text-sm font-medium text-gray-700">書籍名 / プロジェクト名</label>
+                        <input type="text" id="common-book" class="mt-1 shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 rounded-md">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="block text-sm font-medium text-gray-700">カテゴリ (デフォルト)</label>
+                        <select id="common-category" class="mt-1 shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 rounded-md">
+                            <option>未分類</option>
+                            <option>循環器</option>
+                            <option>呼吸器</option>
+                            <option>消化器</option>
+                            <option>脳神経</option>
+                            <option>骨格・筋肉</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-3">
+                         <label class="block text-sm font-medium text-gray-700">権利ステータス</label>
+                         <select id="common-status" class="mt-1 shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 rounded-md">
+                            <option value="owned" selected>自社保有 (Owned)</option>
+                            <option value="limited">利用制限あり (Limited)</option>
+                            <option value="royalty_free">ロイヤリティフリー</option>
+                        </select>
+                    </div>
+                     <div class="sm:col-span-6">
+                        <label class="block text-sm font-medium text-gray-700">共通タグ (カンマ区切り)</label>
+                        <input type="text" id="common-tags" class="mt-1 shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 rounded-md" placeholder="例: イラスト, 2024">
+                    </div>
+                </div>
+                <div class="px-4 py-3 bg-gray-50 text-right sm:px-6">
+                    <button type="button" id="btn-to-step2" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary hover:bg-sky-600 focus:outline-none">次へ進む</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Batch Drop -->
+            <div id="step-2" class="hidden bg-white shadow sm:rounded-lg overflow-hidden">
+                 <div class="px-4 py-5 sm:px-6 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">Step 2: 画像の選択</h3>
+                    <button type="button" id="btn-back-step1" class="text-sm text-gray-500 hover:text-gray-700 underline">← 情報を修正する</button>
+                </div>
+                <div class="p-8">
+                    <div id="drop-zone-batch" class="border-4 border-dashed border-gray-200 rounded-xl p-12 text-center hover:border-primary hover:bg-sky-50 transition-all cursor-pointer group">
+                        <input type="file" id="file-input-batch" class="hidden" accept="image/*" multiple>
+                        <svg class="mx-auto h-20 w-20 text-gray-400 group-hover:text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <p class="text-lg text-gray-700 font-bold mb-1 mt-4">ここに画像をドロップ</p>
+                        <p class="text-sm text-gray-500">またはクリックしてファイルを選択 (複数選択可)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Review -->
+            <div id="step-3" class="hidden">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-gray-900">Step 3: 確認・編集</h3>
+                    <div class="flex gap-3">
+                        <button type="button" id="btn-back-step1" class="text-sm text-gray-500 hover:text-gray-700 underline px-2">← 設定を変更する</button>
+                    </div>
+                </div>
+                
+                <!-- Dynamic Items Here -->
+                <div id="upload-list" class="space-y-4 mb-6"></div>
+
+                <!-- Add More Button -->
+                <div class="flex justify-center mb-8">
+                     <button type="button" id="btn-add-more" class="flex items-center gap-2 px-6 py-3 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-primary hover:text-primary hover:bg-sky-50 transition-colors w-full justify-center font-bold">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        画像を追加する
+                    </button>
+                    <input type="file" id="file-input-add-more" class="hidden" accept="image/*" multiple>
+                </div>
+
+                <div class="border-t border-gray-200 pt-6 flex justify-end">
+                    <button type="button" id="btn-save-all" class="px-8 py-3 border border-transparent shadow-sm text-base font-medium rounded-md text-white bg-primary hover:bg-sky-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary shadow-lg">一括保存する</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
